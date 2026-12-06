@@ -1,0 +1,90 @@
+---
+// ============================================================================
+// portfolio.astro — PORTFOLIO / BOARDS PROJECT page (URL: /portfolio/).
+// A "jump to" bar links down to each project section. Each project shows:
+// image (JPEG), title, ~8–10 word description, GitHub button.
+// ALL content comes from `projects` in src/data/site.ts — edit it there.
+// ============================================================================
+
+// Import shell + shared components + data + helpers.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import JumpNav from '../components/JumpNav.astro';
+import { projects, wordCount } from '../data/site';
+
+// BUILD-TIME QUALITY CHECK: warn (in your terminal) if a description isn't 8–10 words.
+// This never breaks the site; it just helps you hit your own spec.
+for (const p of projects) {
+  // Count the words in this project's description.
+  const words = wordCount(p.description);
+  // If outside the 8–10 range, print a friendly warning naming the project.
+  if (words < 8 || words > 10) {
+    console.warn(`[portfolio] "${p.title}" description is ${words} words (target: 8–10).`);
+  }
+}
+
+// Convert projects into the { id, label } shape the JumpNav needs.
+const jumpItems = projects.map((p, i) => ({ id: p.id, label: `${String(i + 1).padStart(2, '0')} · ${p.title.split('—')[0].trim()}` }));
+---
+
+<BaseLayout title="Portfolio" description="Boards project portfolio — the projects Aaron Hurst has built at the University of Advancing Technology.">
+  {/* Title banner. */}
+  <PageHero
+    eyebrow="Boards Project"
+    title="Portfolio."
+    lead="Everything I have built at UAT. Jump to a project below, then open its code on GitHub."
+  />
+  {/* Sticky jump bar: one pill per project. */}
+  <JumpNav label="Projects on this page" items={jumpItems} />
+
+  {/* Project list wrapper with spacing between projects. */}
+  <div class="container-x space-y-24 pt-16">
+    {/* Draw one section per project. */}
+    {projects.map((p, i) => (
+      // id is the jump target; scroll-padding in CSS keeps it clear of the sticky headers.
+      <section id={p.id} aria-labelledby={`${p.id}-title`} class="reveal grid items-center gap-8 lg:grid-cols-2">
+        {/* IMAGE COLUMN — on large screens, every second project flips sides (order-last). */}
+        <div class:list={[i % 2 === 1 && 'lg:order-last']}>
+          {/* Fixed 16:10 frame prevents layout shift while images load. */}
+          <figure class="card card-ember overflow-hidden !p-0">
+            {p.image ? (
+              // REAL IMAGE: lazy-loaded (saves bandwidth) and async-decoded (keeps scrolling smooth).
+              // width/height reserve space so the page doesn't jump when it loads.
+              <img src={p.image} alt={p.imageAlt} width="1600" height="1000" loading="lazy" decoding="async" class="aspect-[16/10] w-full object-cover" />
+            ) : (
+              // PLACEHOLDER TILE shown until you add a JPEG.
+              <div class="flex aspect-[16/10] w-full flex-col items-center justify-center gap-2 bg-void text-center" role="img" aria-label={`Placeholder: image for ${p.title} not added yet`}>
+                {/* Dashed frame with instructions. */}
+                <div class="rounded-xl border-2 border-dashed border-white/20 px-6 py-8">
+                  <p class="font-display text-lg font-bold text-ember">Add project image</p>
+                  <p class="mt-1 text-xs text-steel-soft">JPEG, 1600 × 1000 · public/images/projects/</p>
+                </div>
+              </div>
+            )}
+          </figure>
+        </div>
+        {/* TEXT COLUMN. */}
+        <div>
+          {/* Project number label. */}
+          <p class="eyebrow">Project {String(i + 1).padStart(2, '0')}</p>
+          {/* Project title (H2 — the page's H1 is in the hero). */}
+          <h2 id={`${p.id}-title`} class="mt-4 text-3xl sm:text-4xl">{p.title}</h2>
+          {/* Short description. */}
+          <p class="mt-4 text-lg text-steel-soft">{p.description}</p>
+          {/* Action area. */}
+          <div class="mt-6">
+            {p.github ? (
+              // Real link: opens GitHub in a new tab safely (noopener = new tab can't control this one).
+              <a class="btn btn-ghost" href={p.github} target="_blank" rel="noopener noreferrer">
+                View on GitHub <span class="sr-only">(opens in a new tab)</span><span aria-hidden="true">↗</span>
+              </a>
+            ) : (
+              // Placeholder shown until a GitHub URL is entered in site.ts.
+              <span class="btn btn-disabled" aria-disabled="true">GitHub link — add in site.ts</span>
+            )}
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

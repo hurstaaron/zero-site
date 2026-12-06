@@ -1,0 +1,98 @@
+---
+// ============================================================================
+// BaseLayout.astro — the "page shell" every page is wrapped in.
+// It writes the <head> (SEO, security policy, icons), the header, the footer,
+// and the one tiny script. Pages only supply their unique <main> content.
+// PROPS:
+//   title       : text for the browser tab / search results
+//   description : one-sentence summary for search results & link previews
+// ============================================================================
+
+// Pull in the global stylesheet. Astro bundles it into one cached CSS file.
+import '../styles/global.css';
+// Import site identity + the link helper.
+import { site, url } from '../data/site';
+// Import the header and footer components.
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+// Describe the props.
+interface Props {
+  // Page-specific title.
+  title: string;
+  // Optional page-specific description; falls back to the site default.
+  description?: string;
+}
+
+// Read props, using the site-wide description when a page gives none.
+const { title, description = site.description } = Astro.props;
+// Build the full title, e.g. "About — Aaron Hurst".
+const fullTitle = `${title} — ${site.name}`;
+// Build an absolute canonical URL only if `site:` is set in astro.config.mjs.
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+
+// The Content-Security-Policy: the browser will refuse to load anything not listed here.
+// (Mirrors public/_headers; this <meta> copy protects hosts that ignore _headers.)
+const csp = [
+  "default-src 'self'", // Anything not covered below may only come from our own site.
+  "script-src 'self'", // Scripts: our own files only (no inline scripts = XSS defense).
+  "style-src 'self'", // Styles: our own stylesheet only.
+  "img-src 'self' data:", // Images: our own, plus tiny data: URIs.
+  "font-src 'self'", // Fonts: our own (we use system fonts, so none are fetched).
+  "connect-src 'none'", // The page may not call out to any server.
+  "object-src 'none'", // No plugins.
+  "base-uri 'self'", // Nobody can re-point relative links.
+  "form-action 'self'", // Forms may only post to us.
+  'upgrade-insecure-requests', // Quietly upgrade http:// requests to https://.
+].join('; ');
+
+// NOTE on the two lines below the frontmatter: `<!doctype html>` tells the browser this
+// is a modern HTML5 page, and `lang="en"` on <html> lets screen readers pronounce text
+// correctly. They carry no inline comments on purpose — anything placed before the
+// doctype can push browsers into "quirks mode".
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    {/* Character encoding: supports every language and the "—" and "·" symbols. */}
+    <meta charset="utf-8" />
+    {/* Responsive layout: match the device width, no zoom lock (zoom must stay enabled for accessibility). */}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Browser tab title. */}
+    <title>{fullTitle}</title>
+    {/* Search-engine description. */}
+    <meta name="description" content={description} />
+    {/* Colors the mobile browser's address bar Void black. */}
+    <meta name="theme-color" content="#080A0F" />
+    {/* Declares the site as dark-only so browsers don't auto-invert it. */}
+    <meta name="color-scheme" content="dark" />
+    {/* Don't leak full page URLs to other sites when visitors click out. */}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {/* Security policy — only added in production builds, because Astro's dev server injects inline helper scripts the policy would block. */}
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+    {/* Favicon (tab icon): our SVG ring. */}
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    {/* Canonical URL — only when the real domain is configured. */}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {/* Link-preview data (Open Graph) so shared links show a title and summary. */}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {/* Identifies the software that built the page. */}
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  {/* flex column + min-h-screen keeps the footer at the bottom even on short pages. */}
+  <body class="flex min-h-screen flex-col">
+    {/* Site header (also contains the skip link). */}
+    <Header />
+    {/* <main id="main"> is the target of the skip link; each page fills the slot. */}
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    {/* Site footer. */}
+    <Footer />
+    {/* The single script: external file (CSP-safe), deferred so it never blocks rendering. is:inline stops Astro rewriting the tag. */}
+    <script is:inline defer src={url('/js/site.js')}></script>
+  </body>
+</html>

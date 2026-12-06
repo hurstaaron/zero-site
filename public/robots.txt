@@ -1,0 +1,5 @@
+# robots.txt — tells search-engine crawlers what they may visit.
+# "User-agent: *" means this applies to every crawler.
+User-agent: *
+# An empty Disallow means nothing is blocked: crawl the whole site.
+Disallow:

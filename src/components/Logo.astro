@@ -1,0 +1,48 @@
+---
+// ============================================================================
+// Logo.astro — draws the Zero "power ring + ZERO." brand mark as inline SVG.
+// Inline SVG = no image download, razor-sharp at any size, recolorable by CSS.
+// PROPS (settings you pass in when you use <Logo />):
+//   variant : 'full' = ring + wordmark (default), 'mark' = ring only
+//   animate : true  = ring draws itself once (used on the hero)
+//   class   : extra Tailwind classes, e.g. to set the size
+// ============================================================================
+
+// Describe the shape of the props so mistakes are caught at build time.
+interface Props {
+  // Which version of the logo to draw.
+  variant?: 'full' | 'mark';
+  // Whether the ring should animate on load.
+  animate?: boolean;
+  // Extra CSS classes from the parent.
+  class?: string;
+}
+
+// Read the props, applying defaults when a value was not provided.
+const { variant = 'full', animate = false, class: className = '' } = Astro.props;
+---
+
+{/* Wrapper: puts the ring and the wordmark side by side and centers them vertically. */}
+<span class:list={['inline-flex h-full items-center gap-3', className]}>
+  {/* The ring graphic. aria-hidden because the surrounding link supplies the accessible name. */}
+  <svg viewBox="0 0 100 100" class="h-full w-auto" fill="none" aria-hidden="true" focusable="false">
+    {/* The open ring: an arc starting right of the top gap, sweeping clockwise around to the left of the gap.
+        stroke = Ember, thick, with rounded ends. When `animate` is on, .ring-draw makes it draw itself. */}
+    <path
+      d="M57.9 12.8 A38 38 0 1 1 42.1 12.8"
+      stroke="#F59E0B"
+      stroke-width="7"
+      stroke-linecap="round"
+      class:list={[animate && 'ring-draw']}
+    />
+    {/* The short vertical tick that sits in the ring's gap (the "power" symbol). */}
+    <path d="M50 5 V25" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" />
+  </svg>
+
+  {/* The wordmark — only drawn for the 'full' variant. Real text (not an image) so it is accessible and selectable. */}
+  {variant === 'full' && (
+    <span class="font-display text-xl font-bold tracking-[0.28em] text-signal">
+      ZERO{/* The Ember period is part of the brand. */}<span class="text-ember">.</span>
+    </span>
+  )}
+</span>

@@ -1,0 +1,154 @@
+---
+// ============================================================================
+// index.astro — the HOMEPAGE (URL: /).
+// Sections, top to bottom:  1) Hero  2) The problem band  3) Explore cards
+//                           4) Numbers strip  5) Call to action
+// ============================================================================
+
+// Import the page shell (head, header, footer).
+import BaseLayout from '../layouts/BaseLayout.astro';
+// Import the logo (used big as the hero graphic).
+import Logo from '../components/Logo.astro';
+// Import data + the link helper.
+import { degrees, site, sip, url } from '../data/site';
+
+// Count every degree objective across both degrees (computed, so it never goes stale).
+const objectiveCount = degrees.reduce((total, d) => total + d.objectives.length, 0);
+
+// The four "explore" cards: where each goes and what it says.
+const cards = [
+  // Portfolio card.
+  { href: '/portfolio/', label: 'Portfolio', text: 'The projects I have built at UAT, each with code and a visual.' },
+  // About card.
+  { href: '/about/', label: 'About', text: 'Marine veteran, builder, tutor — and where to find me online.' },
+  // Objectives card.
+  { href: '/objectives/', label: 'Objectives', text: 'Both degree paths, objective by objective, with the evidence.' },
+  // SIP card.
+  { href: '/sip/', label: 'SIP', text: 'Zero — my Student Innovation Project: visuals, description, and claim.' },
+];
+---
+
+<BaseLayout title="Home" description={site.description}>
+  {/* ========== 1) HERO ========== */}
+  {/* Hero wrapper: Ember glow + grid; overflow hidden so the giant 0 can't create sideways scroll. */}
+  <section class="hero-glow relative isolate overflow-hidden">
+    {/* Decorative oversized outlined "0" (hidden from assistive tech). */}
+    <span class="ghost-zero absolute -bottom-24 right-0 -z-10 hidden md:block" aria-hidden="true">0</span>
+    {/* Two columns on desktop: words left, animated ring right. */}
+    <div class="container-x grid items-center gap-10 py-20 sm:py-28 md:grid-cols-[1.4fr_1fr]">
+      {/* LEFT: headline block. */}
+      <div>
+        {/* Eyebrow naming who and where. */}
+        <p class="eyebrow">{site.name} · {site.school}</p>
+        {/* The H1: one idea, big. The Ember word is the emotional hook. */}
+        <h1 class="mt-5 text-5xl sm:text-7xl">
+          Personal AI that never <span class="text-ember">leaves</span> your hands.
+        </h1>
+        {/* Supporting sentence. */}
+        <p class="mt-6 max-w-xl text-lg text-steel-soft">
+          I'm a Marine veteran and student of Advancing Computer Science and Artificial Intelligence, building <strong class="text-signal">Zero</strong> —
+          an AI that knows you, works for you, and runs entirely on your own hardware.
+        </p>
+        {/* Two calls to action: primary (solid) and secondary (outline). */}
+        <div class="mt-9 flex flex-wrap gap-3">
+          {/* Primary: go to the SIP page. */}
+          <a class="btn btn-primary" href={url('/sip/')}>Explore the SIP</a>
+          {/* Secondary: go to the portfolio. */}
+          <a class="btn btn-ghost" href={url('/portfolio/')}>View portfolio</a>
+        </div>
+      </div>
+      {/* RIGHT: the animated ring mark (decorative; the H1 already says everything). */}
+      <div class="flex justify-center" aria-hidden="true">
+        {/* h-56/h-72 sets the ring size; animate makes it draw itself once. */}
+        <Logo variant="mark" animate class="h-56 sm:h-72" />
+      </div>
+    </div>
+  </section>
+
+  {/* ========== 2) THE PROBLEM BAND (Ember background, like mockup 1) ========== */}
+  {/* Full-width Ember strip with Void text; fades up on scroll (.reveal). */}
+  <section class="reveal bg-ember text-void" aria-labelledby="problem-heading">
+    {/* Giant 0 on the left, text on the right. */}
+    <div class="container-x grid items-center gap-8 py-14 md:grid-cols-[auto_1fr]">
+      {/* The giant numeral: the brand's whole point — zero cloud dependency. */}
+      <p class="font-display text-8xl font-bold leading-none sm:text-9xl" aria-hidden="true">0</p>
+      {/* The explanation. */}
+      <div>
+        {/* Section heading (semantic H2). */}
+        <h2 id="problem-heading" class="text-3xl sm:text-4xl">Zero cloud dependency.</h2>
+        {/* Problem statement, condensed from Assignment 7. */}
+        <p class="mt-4 max-w-3xl text-void/85">
+          Every commercial AI assistant asks you to hand your most personal data to a distant data center. The person who values privacy
+          is left to choose: <strong>accept surveillance as the price of intelligence — or go without.</strong> Zero is built so nobody has to choose.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* ========== 3) EXPLORE CARDS ========== */}
+  {/* Section with top spacing. */}
+  <section class="container-x pt-24" aria-labelledby="explore-heading">
+    {/* Section header. */}
+    <p class="eyebrow">The site</p>
+    {/* Section title. */}
+    <h2 id="explore-heading" class="mt-4 text-3xl sm:text-5xl">Where to next.</h2>
+    {/* Responsive grid: 1 column on phones, 2 on tablets, 4 on desktop. */}
+    <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* One card per destination. */}
+      {cards.map((c, i) => (
+        // .reveal fades each card in as it scrolls into view (pure CSS).
+        <li class="reveal">
+          {/* The whole card is one link (big click target). */}
+          <a href={url(c.href)} class="card card-ember card-link block h-full">
+            {/* Number badge 01–04. */}
+            <span class="font-display text-sm font-bold text-ember">0{i + 1}</span>
+            {/* Card title. */}
+            <h3 class="mt-3 text-2xl">{c.label}</h3>
+            {/* Card blurb. */}
+            <p class="mt-3 text-sm text-steel-soft">{c.text}</p>
+            {/* Arrow cue. aria-hidden because the link text already explains it. */}
+            <span class="mt-5 inline-block font-bold text-ember" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {/* ========== 4) NUMBERS STRIP ========== */}
+  {/* Three facts, all computed from real data. */}
+  <section class="container-x pt-24" aria-label="Key numbers">
+    {/* Definition-list grid: each stat is a term (label) + definition (number). */}
+    <dl class="grid gap-5 sm:grid-cols-3">
+      {/* Stat 1: degree paths. */}
+      <div class="card reveal text-center">
+        <dd class="font-display text-5xl font-bold text-ember">{degrees.length}</dd>
+        <dt class="mt-2 text-sm text-steel-soft">degree paths — ACS &amp; AI</dt>
+      </div>
+      {/* Stat 2: objectives. */}
+      <div class="card reveal text-center">
+        <dd class="font-display text-5xl font-bold text-ember">{objectiveCount}</dd>
+        <dt class="mt-2 text-sm text-steel-soft">degree objectives to master</dt>
+      </div>
+      {/* Stat 3: MVP target taken from the SIP roadmap's final phase. */}
+      <div class="card reveal text-center">
+        <dd class="font-display text-5xl font-bold text-ember">Aug&nbsp;2027</dd>
+        <dt class="mt-2 text-sm text-steel-soft">{sip.description.phases[3].name} target for Zero</dt>
+      </div>
+    </dl>
+  </section>
+
+  {/* ========== 5) CALL TO ACTION ========== */}
+  {/* Centered closing statement, echoing mockup 5. */}
+  <section class="container-x pt-24 text-center" aria-labelledby="cta-heading">
+    {/* Eyebrow. */}
+    <p class="eyebrow">Let's connect</p>
+    {/* Closing headline with one Ember word. */}
+    <h2 id="cta-heading" class="mx-auto mt-4 max-w-3xl text-3xl sm:text-5xl">
+      Building something that <span class="text-ember">lasts</span>.
+    </h2>
+    {/* Supporting line. */}
+    <p class="mx-auto mt-5 max-w-xl text-steel-soft">Find my LinkedIn and GitHub on the About page.</p>
+    {/* Button. */}
+    <div class="mt-8"><a class="btn btn-primary" href={url('/about/#connect')}>Get in touch</a></div>
+  </section>
+</BaseLayout>

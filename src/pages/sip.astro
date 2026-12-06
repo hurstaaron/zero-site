@@ -1,0 +1,138 @@
+---
+// ============================================================================
+// sip.astro — STUDENT INNOVATION PROJECT page (URL: /sip/).
+// Three anchored sections reachable from the sticky jump bar, in this order:
+//   #visuals      — concept mockups
+//   #description  — problem, scope, roles, community, roadmap
+//   #innovation   — the innovation claim and what the MVP will demonstrate
+// All text lives in `sip` inside src/data/site.ts (sourced from Assignment 7).
+// ============================================================================
+
+// Import shell, banner, jump bar, data, helper.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import JumpNav from '../components/JumpNav.astro';
+import { sip, url } from '../data/site';
+
+// Only show mockups flagged enabled:true in site.ts.
+const visuals = sip.visuals.filter((v) => v.enabled);
+// The three jump-bar entries (ids must match the section ids below).
+const jumpItems = [
+  // Section 1.
+  { id: 'visuals', label: 'Project Visuals' },
+  // Section 2.
+  { id: 'description', label: 'Project Description' },
+  // Section 3.
+  { id: 'innovation', label: 'Innovation Claim' },
+];
+// Shorthand for the description block to keep markup tidy.
+const d = sip.description;
+---
+
+<BaseLayout title="SIP" description="Zero — Aaron Hurst's Student Innovation Project: a personal AI that runs entirely on your own hardware.">
+  {/* Title banner. */}
+  <PageHero eyebrow="Student Innovation Project" title={sip.title} lead={sip.subtitle}>
+    {/* Quick link straight to the claim. */}
+    <a class="btn btn-primary" href="#innovation">Read the innovation claim</a>
+  </PageHero>
+  {/* Sticky jump bar. */}
+  <JumpNav label="Sections on this page" items={jumpItems} />
+
+  {/* ===== SECTION 1: PROJECT VISUALS ===== */}
+  <section id="visuals" aria-labelledby="visuals-h" class="container-x pt-20">
+    <p class="eyebrow">01 · Project visuals</p>
+    <h2 id="visuals-h" class="mt-4 text-3xl sm:text-5xl">What Zero looks like.</h2>
+    <p class="mt-4 max-w-2xl text-steel-soft">Early concept mockups for the Zero experience. Final designs will evolve with the build.</p>
+    {/* Responsive gallery: 1 column phone, 2 tablet, 3 desktop. */}
+    <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="list">
+      {/* One figure per enabled mockup. */}
+      {visuals.map((v) => (
+        <li class="reveal">
+          {/* <figure> + <figcaption> pairs an image with its caption semantically. */}
+          <figure class="card card-ember h-full overflow-hidden !p-0">
+            {/* Lazy-loaded; real width/height prevent layout jump. */}
+            <img src={url(v.src)} alt={v.alt} width={v.width} height={v.height} loading="lazy" decoding="async" class="h-auto w-full" />
+            {/* Caption. */}
+            <figcaption class="p-4 text-sm text-steel-soft">{v.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {/* ===== SECTION 2: PROJECT DESCRIPTION ===== */}
+  <section id="description" aria-labelledby="description-h" class="container-x pt-24">
+    <p class="eyebrow">02 · Project description</p>
+    <h2 id="description-h" class="mt-4 text-3xl sm:text-5xl">The problem, and the plan.</h2>
+
+    {/* Problem statement as a large Ember-edged card. */}
+    <div class="card card-ember reveal mt-8">
+      <h3 class="text-2xl">Problem statement</h3>
+      <p class="mt-3 text-lg text-steel-soft">{d.problem}</p>
+    </div>
+
+    {/* Four fact cards: scope, roles, team, timeline. */}
+    <dl class="mt-6 grid gap-5 sm:grid-cols-2">
+      {/* Scope. */}
+      <div class="card reveal"><dt class="eyebrow">Scope</dt><dd class="mt-3 text-steel-soft">{d.scope}</dd></div>
+      {/* Roles. */}
+      <div class="card reveal"><dt class="eyebrow">Roles</dt><dd class="mt-3 text-steel-soft">{d.roles}</dd></div>
+      {/* Team. */}
+      <div class="card reveal"><dt class="eyebrow">Team</dt><dd class="mt-3 text-steel-soft">{d.team}</dd></div>
+      {/* Timeline. */}
+      <div class="card reveal"><dt class="eyebrow">Timeline</dt><dd class="mt-3 text-steel-soft">{d.timeline}</dd></div>
+    </dl>
+
+    {/* Who it is for. */}
+    <div class="card reveal mt-6">
+      <h3 class="text-2xl">Who it's for</h3>
+      <p class="mt-3 text-steel-soft">{d.market}</p>
+    </div>
+
+    {/* Roadmap: four phases. */}
+    <h3 class="mt-14 text-2xl sm:text-3xl">The path to MVP</h3>
+    {/* Ordered list = the sequence matters. 1 col phone, 4 cols desktop. */}
+    <ol class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {d.phases.map((ph) => (
+        <li class="card card-ember reveal">
+          {/* Phase number in Ember serif. */}
+          <p class="font-display text-3xl font-bold text-ember">{ph.n}</p>
+          {/* Phase name. */}
+          <h4 class="mt-2 text-xl">{ph.name}</h4>
+          {/* Phase detail. */}
+          <p class="mt-2 text-sm text-steel-soft">{ph.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {/* ===== SECTION 3: INNOVATION CLAIM ===== */}
+  <section id="innovation" aria-labelledby="innovation-h" class="container-x pt-24">
+    <p class="eyebrow">03 · Innovation claim</p>
+    <h2 id="innovation-h" class="mt-4 text-3xl sm:text-5xl">The gap. The claim.</h2>
+
+    {/* The gap: no existing system does X. */}
+    <p class="reveal mt-8 max-w-4xl text-xl text-steel-soft">{sip.innovation.gap}</p>
+
+    {/* The claim itself: the most prominent block on the page — full Ember panel. */}
+    <figure class="reveal mt-8 rounded-2xl bg-ember p-8 text-void sm:p-12">
+      {/* Label. */}
+      <figcaption class="text-xs font-extrabold uppercase tracking-[0.22em]">The innovation</figcaption>
+      {/* The claim in big serif type. */}
+      <blockquote class="mt-4 font-display text-2xl font-bold leading-snug sm:text-4xl">{sip.innovation.claim}</blockquote>
+    </figure>
+
+    {/* What the MVP demonstrates. */}
+    <h3 class="mt-14 text-2xl sm:text-3xl">What the MVP will demonstrate</h3>
+    <ul class="mt-6 grid gap-4 md:grid-cols-2" role="list">
+      {sip.innovation.mvp.map((item, i) => (
+        <li class="card reveal flex gap-4">
+          {/* Ember numeral. */}
+          <span class="font-display text-2xl font-bold text-ember" aria-hidden="true">{i + 1}</span>
+          {/* The outcome. */}
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

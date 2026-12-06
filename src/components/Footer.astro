@@ -1,0 +1,70 @@
+---
+// ============================================================================
+// Footer.astro — the site footer: logo, quick links, social links, motto.
+// It has no props; it reads everything from src/data/site.ts.
+// ============================================================================
+
+// Import the data we need and the helper that builds correct internal links.
+import { nav, social, site, url } from '../data/site';
+// Import the logo component.
+import Logo from './Logo.astro';
+
+// Compute the current year at BUILD time so the copyright never goes stale.
+const year = new Date().getFullYear();
+---
+
+{/* Footer landmark with a hairline top border. */}
+<footer class="mt-24 border-t border-white/10">
+  {/* Three-column layout on desktop, stacked on phones. */}
+  <div class="container-x grid gap-10 py-12 md:grid-cols-3">
+    {/* Column 1: logo + one-line mission. */}
+    <div>
+      {/* Logo links home; aria-label gives it a clear accessible name. */}
+      <a href={url('/')} aria-label="Zero — home" class="inline-block h-9"><Logo /></a>
+      {/* Short statement. */}
+      <p class="mt-4 max-w-xs text-sm text-steel-soft">Personal AI that stays on your hardware, under your control.</p>
+    </div>
+    {/* Column 2: site links. */}
+    <nav aria-label="Footer">
+      {/* Small column heading. */}
+      <p class="eyebrow">Explore</p>
+      {/* List of top-level pages. */}
+      <ul class="mt-4 space-y-2 text-sm">
+        {/* One link per navigation entry. */}
+        {nav.map((item) => (
+          <li><a class="text-steel-soft hover:text-ember" href={url(item.href)}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    {/* Column 3: external profiles. */}
+    <div>
+      {/* Small column heading. */}
+      <p class="eyebrow">Connect</p>
+      {/* List of profile links. */}
+      <ul class="mt-4 space-y-2 text-sm">
+        {/* LinkedIn: real link if provided, otherwise a note pointing to the About page. */}
+        <li>
+          {social.linkedin
+            ? <a class="text-steel-soft hover:text-ember" href={social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            : <a class="text-steel-soft hover:text-ember" href={url('/about/#connect')}>LinkedIn (coming soon)</a>}
+        </li>
+        {/* GitHub: same logic. */}
+        <li>
+          {social.github
+            ? <a class="text-steel-soft hover:text-ember" href={social.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+            : <a class="text-steel-soft hover:text-ember" href={url('/about/#connect')}>GitHub (coming soon)</a>}
+        </li>
+      </ul>
+    </div>
+  </div>
+  {/* Bottom bar: copyright left, Marine Corps core values right. */}
+  <div class="border-t border-white/10">
+    {/* Row layout, wraps on small screens. */}
+    <div class="container-x flex flex-wrap items-center justify-between gap-3 py-5 text-xs text-steel-soft">
+      {/* Copyright with auto-updating year. */}
+      <p>© {year} {site.name}. {site.school}.</p>
+      {/* Core values — spaced uppercase, like the mockup footer. */}
+      <p class="tracking-[0.2em]">HONOR · COURAGE · COMMITMENT</p>
+    </div>
+  </div>
+</footer>

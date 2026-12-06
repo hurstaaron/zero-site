@@ -1,0 +1,148 @@
+---
+// ============================================================================
+// objectives/[slug].astro — ONE template that builds BOTH degree sub-pages:
+//   /objectives/computer-science/   and   /objectives/artificial-intelligence/
+// The [slug] in the filename is a placeholder; getStaticPaths (below) tells
+// Astro which real values to build. Add a third degree to `degrees` in
+// site.ts and a third page appears automatically.
+// ============================================================================
+
+// Import shell, banner, jump bar, data, helper.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import JumpNav from '../../components/JumpNav.astro';
+import { degrees, url } from '../../data/site';
+
+// ---------------------------------------------------------------------------
+// FUNCTION: getStaticPaths
+// PURPOSE : Astro runs this at BUILD time to learn which pages to generate.
+// OUTPUT  : one entry per degree, with `slug` as the URL piece and the whole
+//           degree object passed along as `props` for the page to draw.
+// ---------------------------------------------------------------------------
+export function getStaticPaths() {
+  // Turn each degree into a { params, props } pair.
+  return degrees.map((degree) => ({
+    // params.slug fills in the [slug] part of the URL.
+    params: { slug: degree.slug },
+    // props are handed to the page below via Astro.props.
+    props: { degree },
+  }));
+}
+
+// Receive the degree this page should display.
+const { degree } = Astro.props;
+// Find the OTHER degree so we can offer a "next path" link at the bottom.
+const other = degrees.find((d) => d.slug !== degree.slug)!;
+// Build the jump-bar entries: six objectives + the course map.
+const jumpItems = [
+  // One pill per objective, numbered.
+  ...degree.objectives.map((o, i) => ({ id: `obj-${i + 1}`, label: `${i + 1} · ${o.title}` })),
+  // Final pill for the course map section.
+  { id: 'course-map', label: 'Course map' },
+];
+---
+
+<BaseLayout title={`${degree.name} Objectives`} description={`Review of the six ${degree.name} degree objectives.`}>
+  {/* Banner: degree name as H1. */}
+  <PageHero eyebrow={`Objectives · ${degree.short}`} title={degree.name} lead={degree.summary}>
+    {/* Back-link to the Objectives landing page. */}
+    <a class="btn btn-ghost" href={url('/objectives/')}>← All objectives</a>
+  </PageHero>
+  {/* Sticky bar for jumping between objectives. */}
+  <JumpNav label={`${degree.name} objectives`} items={jumpItems} />
+
+  {/* Objective sections. */}
+  <div class="container-x space-y-6 pt-16">
+    {degree.objectives.map((o, i) => (
+      // id="obj-N" is both the jump target and the link target used on the landing page.
+      <section id={`obj-${i + 1}`} aria-labelledby={`obj-${i + 1}-h`} class="card card-ember reveal">
+        {/* Big number + text row. */}
+        <div class="grid gap-6 md:grid-cols-[auto_1fr]">
+          {/* Giant Ember numeral. */}
+          <p class="font-display text-6xl font-bold leading-none text-ember" aria-hidden="true">{i + 1}</p>
+          <div>
+            {/* Short headline. */}
+            <h2 id={`obj-${i + 1}-h`} class="text-2xl sm:text-3xl">{o.title}</h2>
+            {/* Official catalog wording, in a blockquote so it reads as the "source text". */}
+            <blockquote class="mt-3 border-l-2 border-ember/60 pl-4 text-steel-soft">{o.text}</blockquote>
+
+            {/* YOUR EVIDENCE: shows your text, or a dashed placeholder until you write it. */}
+            <div class="mt-5">
+              <p class="eyebrow">How I meet it</p>
+              {o.evidence ? (
+                <p class="mt-3">{o.evidence}</p>
+              ) : (
+                <p class="mt-3 rounded-lg border border-dashed border-white/20 p-4 text-sm text-steel-soft">
+                  Add your evidence in <code class="text-ember">src/data/site.ts</code> → <code class="text-ember">evidence</code>.
+                </p>
+              )}
+            </div>
+
+            {/* Related courses chips — only drawn when you've listed courses. */}
+            {o.courses.length > 0 && (
+              <ul class="mt-4 flex flex-wrap gap-2" role="list">
+                {o.courses.map((c) => <li><span class="chip">{c}</span></li>)}
+              </ul>
+            )}
+
+            {/* Proof link — only drawn when provided. Absolute URLs open a new tab; anchors stay on-site. */}
+            {o.projectLink && (
+              <a
+                class="btn btn-ghost mt-4"
+                href={o.projectLink}
+                target={o.projectLink.startsWith('http') ? '_blank' : undefined}
+                rel={o.projectLink.startsWith('http') ? 'noopener noreferrer' : undefined}
+              >
+                See the project
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  {/* COURSE MAP section. */}
+  <section id="course-map" aria-labelledby="map-h" class="container-x pt-20">
+    <p class="eyebrow">Catalog · Spring 2026</p>
+    <h2 id="map-h" class="mt-4 text-3xl sm:text-4xl">Course map</h2>
+    {/* Explain reading order. */}
+    <p class="mt-3 max-w-2xl text-sm text-steel-soft">
+      Read left to right: foundational courses, then skills development, then synthesis — as laid out in the UAT catalog chart. Verify against{" "}
+      <a class="text-ember underline" href="https://www.uat.edu/catalog" target="_blank" rel="noopener noreferrer">uat.edu/catalog</a>.
+    </p>
+    {/* Horizontal scroll wrapper so the 7-column map never breaks small screens. tabindex=0 lets keyboard users scroll it; role/label announce it. */}
+    <div class="mt-8 overflow-x-auto pb-4" tabindex="0" role="region" aria-label={`${degree.name} course map`}>
+      {/* Row of columns. min-w keeps tiles readable. */}
+      <ol class="flex min-w-max gap-3">
+        {/* One column per catalog column. */}
+        {degree.map.map((col, ci) => (
+          <li>
+            {/* Tiles stacked vertically. */}
+            <ul class="space-y-3">
+              {col.map((course) => (
+                // Tile: darker→brighter Ember tint as columns progress toward synthesis (ci 0 → 6).
+                <li
+                  class:list={[
+                    'w-36 rounded-lg border px-3 py-3 text-center text-sm font-bold',
+                    ci <= 1 && 'border-ember/20 bg-ember/5 text-signal',
+                    ci > 1 && ci <= 3 && 'border-ember/35 bg-ember/10 text-signal',
+                    ci > 3 && ci <= 5 && 'border-ember/60 bg-ember/20 text-signal',
+                    ci > 5 && 'border-ember bg-ember text-void',
+                  ]}
+                >
+                  {course}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {/* Link to the other degree path. */}
+  <div class="container-x pt-16 text-center">
+    <a class="btn btn-primary" href={url(`/objectives/${other.slug}/`)}>Next path: {other.name} →</a>
+  </div>
+</BaseLayout>

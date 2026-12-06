@@ -1,0 +1,123 @@
+---
+// ============================================================================
+// Header.astro — sticky top navigation: logo, desktop menu with an
+// Objectives dropdown, and a no-JavaScript mobile menu (<details>).
+// ============================================================================
+
+// Import nav data and the link helper.
+import { nav, url } from '../data/site';
+// Import the logo component.
+import Logo from './Logo.astro';
+
+// Get the current page path, removing any site base prefix, so we can mark the active tab.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Fall back to "/" if nothing is left after removing the base.
+const path = Astro.url.pathname.replace(base, '') || '/';
+
+// ---------------------------------------------------------------------------
+// FUNCTION: isActive
+// PURPOSE : Decide whether a nav entry is the page the visitor is on.
+// INPUT   : the entry's `match` prefix, e.g. "/about/".
+// OUTPUT  : true if this is the current section. Home matches only exactly "/",
+//           otherwise "/" would match every page.
+// ---------------------------------------------------------------------------
+function isActive(match: string): boolean {
+  // Home is active only on the exact root path.
+  if (match === '/') return path === '/';
+  // Every other tab is active if the current path starts with its prefix (covers sub-pages).
+  return path.startsWith(match);
+}
+---
+
+{/* Skip link: first thing a keyboard user tabs to; jumps past the header straight to <main>. */}
+<a class="skip-link" href="#main">Skip to main content</a>
+
+{/* Sticky header with frosted-glass blur so content scrolls softly beneath it. */}
+<header class="sticky top-0 z-50 border-b border-white/10 bg-void/85 backdrop-blur">
+  {/* Fixed 4rem-tall row; logo on the left, menu on the right. */}
+  <div class="container-x flex h-16 items-center justify-between">
+    {/* Logo link back to the homepage. h-9 sets the logo's size. */}
+    <a href={url('/')} aria-label="Zero — home" class="inline-block h-9"><Logo /></a>
+
+    {/* DESKTOP MENU — hidden on phones (hidden), shown from the md breakpoint up (md:block). */}
+    <nav aria-label="Primary" class="hidden md:block">
+      {/* Horizontal list of tabs. */}
+      <ul class="flex items-center gap-1">
+        {/* Loop over every tab. */}
+        {nav.map((item) => (
+          // `group` lets the dropdown react to hover/focus on this <li>. relative anchors the dropdown.
+          <li class="group relative">
+            {/* The tab link. aria-current="page" tells screen readers this is the current page. */}
+            <a
+              href={url(item.href)}
+              aria-current={isActive(item.match) ? 'page' : undefined}
+              class:list={[
+                'block rounded-md px-3.5 py-2 text-sm font-semibold transition-colors hover:text-ember',
+                isActive(item.match) ? 'text-ember' : 'text-signal/80',
+              ]}
+            >
+              {item.label}
+            </a>
+            {/* Ember underline marking the active tab. */}
+            {isActive(item.match) && <span class="absolute inset-x-3.5 -bottom-[17px] h-0.5 bg-ember" aria-hidden="true"></span>}
+
+            {/* DROPDOWN — only for tabs that have children (Objectives). Shows on hover or keyboard focus. */}
+            {'children' in item && item.children && (
+              // pt-2 bridges the gap so the menu doesn't vanish while the mouse travels to it.
+              <div class="invisible absolute right-0 top-full w-64 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                {/* The dropdown panel. */}
+                <ul class="card card-ember !p-2 shadow-2xl">
+                  {/* One link per sub-page. */}
+                  {item.children.map((child) => (
+                    <li>
+                      <a
+                        href={url(child.href)}
+                        aria-current={path === child.href ? 'page' : undefined}
+                        class="block rounded-md px-3 py-2 text-sm font-semibold text-signal/90 hover:bg-white/5 hover:text-ember"
+                      >
+                        {child.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    {/* MOBILE MENU — native <details>: works with ZERO JavaScript and is keyboard accessible. Hidden from md up. */}
+    <details class="relative md:hidden">
+      {/* The always-visible button. list-none removes the default triangle marker. */}
+      <summary class="btn btn-ghost cursor-pointer list-none [&::-webkit-details-marker]:hidden">Menu</summary>
+      {/* The panel that opens beneath the button. */}
+      <nav aria-label="Mobile" class="card card-ember absolute right-0 top-full mt-3 w-72 shadow-2xl">
+        {/* Vertical list of tabs. */}
+        <ul class="space-y-1">
+          {/* One entry per tab. */}
+          {nav.map((item) => (
+            <li>
+              {/* Tab link; active tab is Ember. */}
+              <a
+                href={url(item.href)}
+                aria-current={isActive(item.match) ? 'page' : undefined}
+                class:list={['block rounded-md px-3 py-2 font-semibold hover:bg-white/5', isActive(item.match) ? 'text-ember' : 'text-signal']}
+              >
+                {item.label}
+              </a>
+              {/* Sub-links, indented under their parent (only Objectives has them). */}
+              {'children' in item && item.children && (
+                <ul class="ml-4 border-l border-white/10 pl-2">
+                  {item.children.map((child) => (
+                    <li><a class="block rounded-md px-3 py-1.5 text-sm text-steel-soft hover:text-ember" href={url(child.href)}>{child.label}</a></li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>

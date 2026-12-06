@@ -1,0 +1,41 @@
+---
+// ============================================================================
+// JumpNav.astro — the sticky row of "jump to section" pills used on the
+// Portfolio, SIP, and Objectives pages. Clicking a pill scrolls down the page.
+// PROPS:
+//   label : accessible name for this navigation landmark (screen readers read it)
+//   items : list of { id, label } — id must match the id="" of a section below
+// ============================================================================
+
+// Describe one pill: the target section's id and the text shown.
+interface Item {
+  // Matches the id="" attribute of the section being jumped to.
+  id: string;
+  // Text shown on the pill.
+  label: string;
+}
+// Describe the component's props.
+interface Props {
+  // Name announced by screen readers, e.g. "Sections on this page".
+  label: string;
+  // The list of pills to draw.
+  items: Item[];
+}
+
+// Pull the props out of Astro.props.
+const { label, items } = Astro.props;
+---
+
+{/* Sticky bar: stays just under the 4rem (top-16) header while scrolling. data-jumpnav lets site.js find it. */}
+<nav aria-label={label} data-jumpnav class="sticky top-16 z-40 border-b border-white/10 bg-void/90 backdrop-blur">
+  {/* Horizontal scroll container so many pills never wrap awkwardly on phones. */}
+  <ul class="container-x flex gap-2 overflow-x-auto py-3">
+    {/* Loop over every item and draw one pill per entry. */}
+    {items.map((item) => (
+      <li class="shrink-0">
+        {/* The pill. href="#id" jumps to the matching section. */}
+        <a class="jump-link" href={`#${item.id}`}>{item.label}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

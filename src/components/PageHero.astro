@@ -1,0 +1,40 @@
+---
+// ============================================================================
+// PageHero.astro — the big title banner at the top of every inner page.
+// PROPS:
+//   eyebrow : small Ember label above the title
+//   title   : the H1 (the one main heading per page — good for SEO + a11y)
+//   lead    : optional intro sentence under the title
+// <slot /> lets the page place extra content (e.g. buttons) inside the banner.
+// ============================================================================
+
+// Describe the props.
+interface Props {
+  // Small uppercase label.
+  eyebrow: string;
+  // Main page heading.
+  title: string;
+  // Optional intro sentence.
+  lead?: string;
+}
+
+// Read the props.
+const { eyebrow, title, lead } = Astro.props;
+---
+
+{/* Banner wrapper: Ember glow + grid background, clipped so the giant "0" can't cause sideways scrolling. */}
+<section class="hero-glow relative isolate overflow-hidden border-b border-white/10">
+  {/* Decorative giant outlined "0" at the right. aria-hidden = invisible to screen readers. */}
+  <span class="ghost-zero absolute -right-10 -top-10 -z-10 hidden sm:block" aria-hidden="true">0</span>
+  {/* Content column with generous vertical padding. */}
+  <div class="container-x py-16 sm:py-24">
+    {/* Eyebrow label. */}
+    <p class="eyebrow">{eyebrow}</p>
+    {/* The page's single H1; text size scales from phone to desktop. */}
+    <h1 class="mt-5 max-w-3xl text-4xl sm:text-6xl">{title}</h1>
+    {/* Optional lead paragraph — only rendered when a lead was provided. */}
+    {lead && <p class="mt-6 max-w-2xl text-lg text-steel-soft">{lead}</p>}
+    {/* Slot: any extra content the page passes in (buttons, chips...). */}
+    <div class="mt-8 flex flex-wrap gap-3"><slot /></div>
+  </div>
+</section>

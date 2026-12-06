@@ -1,0 +1,51 @@
+---
+// ============================================================================
+// objectives/index.astro — OBJECTIVES landing page (URL: /objectives/).
+// Shows the two degree paths as big cards; each card links to its sub-page
+// (/objectives/computer-science/ and /objectives/artificial-intelligence/)
+// and previews its six objectives.
+// ============================================================================
+
+// Import shell, banner, data, helper.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import { degrees, url } from '../../data/site';
+---
+
+<BaseLayout title="Objectives" description="The six degree objectives for each of Aaron Hurst's paths: Advancing Computer Science and Artificial Intelligence.">
+  {/* Title banner. */}
+  <PageHero
+    eyebrow="Objectives"
+    title="Two degrees. Twelve objectives."
+    lead="Each objective is a promise the university makes and a standard I intend to defend. Pick a path to review them one by one."
+  />
+  {/* Two cards side by side on desktop. */}
+  <div class="container-x grid gap-6 pt-16 md:grid-cols-2">
+    {/* One card per degree. */}
+    {degrees.map((d) => (
+      <section class="card card-ember reveal flex flex-col" aria-labelledby={`${d.slug}-h`}>
+        {/* Short degree code chip. */}
+        <p class="chip self-start">{d.short}</p>
+        {/* Degree name. */}
+        <h2 id={`${d.slug}-h`} class="mt-4 text-3xl">{d.name}</h2>
+        {/* One-line summary. */}
+        <p class="mt-3 text-steel-soft">{d.summary}</p>
+        {/* Numbered preview of the six objectives; each links straight to that objective on the sub-page. */}
+        <ol class="mt-6 space-y-2 text-sm">
+          {d.objectives.map((o, i) => (
+            <li>
+              <a class="flex gap-3 rounded-md py-1 text-signal/90 hover:text-ember" href={url(`/objectives/${d.slug}/#obj-${i + 1}`)}>
+                {/* Ember number. */}
+                <span class="font-display font-bold text-ember">{i + 1}</span>
+                {/* Objective headline. */}
+                <span>{o.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        {/* Button pinned to the card bottom (mt-auto pushes it down). */}
+        <a class="btn btn-primary mt-8 self-start" href={url(`/objectives/${d.slug}/`)}>Review {d.short} objectives</a>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

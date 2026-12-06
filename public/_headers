@@ -1,0 +1,42 @@
+# =============================================================================
+# _headers — HTTP security + caching headers.
+# Netlify and Cloudflare Pages read this file automatically on deploy.
+# (GitHub Pages ignores it; the page <meta> CSP in BaseLayout.astro is the
+#  fallback there. For full protection, prefer Netlify or Cloudflare Pages.)
+# Lines starting with # are comments.
+# =============================================================================
+
+# Apply the following headers to EVERY URL on the site.
+/*
+  # Content-Security-Policy: the browser may only load resources from this site.
+  #  - script-src 'self'  -> only our own .js files run; injected inline scripts are blocked (XSS defense)
+  #  - style-src 'self'   -> only our own .css file; no inline styles
+  #  - img-src 'self' data: -> images from this site (and tiny data: icons)
+  #  - connect-src 'none' -> the page may not make network calls (fetch/XHR) at all
+  #  - frame-ancestors 'none' -> no other site may embed ours in an <iframe> (clickjacking defense)
+  #  - object-src 'none'  -> no plugins (Flash/Java style embeds)
+  #  - base-uri 'self'    -> attackers can't change the base URL of relative links
+  #  - form-action 'self' -> forms can only submit to this site
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  # Forces HTTPS for two years on all subdomains.
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  # Stops browsers from "guessing" file types (blocks MIME-sniffing attacks).
+  X-Content-Type-Options: nosniff
+  # Legacy clickjacking protection for older browsers (same goal as frame-ancestors).
+  X-Frame-Options: DENY
+  # Only send the site origin (not the full URL) when visitors click to other sites.
+  Referrer-Policy: strict-origin-when-cross-origin
+  # Turn OFF powerful browser features this site never needs.
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  # Isolates this site's window from other sites' windows.
+  Cross-Origin-Opener-Policy: same-origin
+
+# Built CSS/JS files get unique hashed names, so they can be cached "forever".
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Our small script and images: cache for a day, then re-check.
+/js/*
+  Cache-Control: public, max-age=86400
+/images/*
+  Cache-Control: public, max-age=86400

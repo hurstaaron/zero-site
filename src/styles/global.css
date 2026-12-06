@@ -1,0 +1,427 @@
+/* ============================================================================
+   global.css — the ONE stylesheet for the whole site.
+   It does three jobs:
+     1. Loads Tailwind CSS (utility classes such as `flex`, `p-6`, `text-ember`).
+     2. Defines the Zero brand palette + fonts as Tailwind "theme tokens".
+     3. Defines a few reusable component classes (.btn, .card, .eyebrow ...)
+        so the page files stay readable instead of having 30 utilities per tag.
+   ============================================================================ */
+
+/* Load Tailwind's base reset, theme, and utilities. Everything below builds on this. */
+@import "tailwindcss";
+
+/* ----------------------------------------------------------------------------
+   BLOCK 1 — THEME TOKENS
+   Anything declared inside @theme becomes a Tailwind utility automatically.
+   Example: `--color-ember` makes `bg-ember`, `text-ember`, `border-ember` exist.
+   ---------------------------------------------------------------------------- */
+@theme {
+  /* VOID — primary foundation color from your palette. Page background. */
+  --color-void: #080a0f;
+  /* EMBER — the hero/fire color. Used for accents, buttons, key words. */
+  --color-ember: #f59e0b;
+  /* SIGNAL WHITE — clarity color. Main text on dark backgrounds. */
+  --color-signal: #f5f5f3;
+  /* DEEP NAVY — secondary surface color. Cards and panels. */
+  --color-navy: #111827;
+  /* FOREST — legacy/growth color. Used SPARINGLY, only for family/legacy moments. */
+  --color-forest: #166534;
+  /* STEEL — neutral. Borders and large/decorative elements only (see next token). */
+  --color-steel: #6b7280;
+  /* STEEL SOFT — a lighter tint of Steel (#9ca3af) for small body text.
+     Pure Steel on Void is only ~4.1:1 contrast (fails WCAG AA for small text);
+     this tint is ~7.5:1, so it passes. This is an accessibility decision. */
+  --color-steel-soft: #9ca3af;
+
+  /* DISPLAY FONT — bold serif used for headlines, matching your mockups.
+     System fonts only: zero font downloads = faster pages + stricter security. */
+  --font-display: Georgia, "Times New Roman", "Noto Serif", serif;
+  /* BODY FONT — the visitor's native UI font; looks modern on every device. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ----------------------------------------------------------------------------
+   BLOCK 2 — BASE STYLES (applied to plain HTML elements, no classes needed)
+   ---------------------------------------------------------------------------- */
+@layer base {
+  /* The <html> element: global behaviors. */
+  html {
+    /* Tell the browser the site is dark so scrollbars/form controls match. */
+    color-scheme: dark;
+    /* Leave room above anchor targets so the sticky header never covers them
+       when a visitor clicks a "jump to" link. 6rem ≈ header height + breathing room. */
+    scroll-padding-top: 6rem;
+    /* Stop iOS from inflating text sizes when the phone rotates. */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Smooth scrolling for jump links — but ONLY for people who haven't asked
+     their device to reduce motion (accessibility: vestibular disorders). */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      /* Animate the jump instead of teleporting. */
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* The <body>: sets the default look of the entire site. */
+  body {
+    /* Void black background from the brand palette. */
+    background-color: var(--color-void);
+    /* Signal White text. */
+    color: var(--color-signal);
+    /* Modern system UI font for body copy. */
+    font-family: var(--font-sans);
+    /* Comfortable line spacing for reading. */
+    line-height: 1.65;
+    /* Smoother glyph edges on macOS/iOS. */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Headings use the bold serif display font and tight leading, like the mockups. */
+  h1, h2, h3, h4 {
+    /* Serif display family. */
+    font-family: var(--font-display);
+    /* Heavy weight for impact. */
+    font-weight: 700;
+    /* Tighter line spacing than body text. */
+    line-height: 1.1;
+    /* Slightly tighter letter spacing looks more premium at large sizes. */
+    letter-spacing: -0.01em;
+  }
+
+  /* Text-highlight colors when a visitor selects text: Ember background, Void text. */
+  ::selection {
+    /* Selection background. */
+    background: var(--color-ember);
+    /* Selection text. */
+    color: var(--color-void);
+  }
+
+  /* Keyboard focus ring — VISIBLE on every interactive element (WCAG 2.4.7).
+     `:focus-visible` shows only for keyboard users, not mouse clicks. */
+  :focus-visible {
+    /* A bright Ember outline is easy to see on the dark background. */
+    outline: 3px solid var(--color-ember);
+    /* Pull the ring slightly away from the element so it never hides content. */
+    outline-offset: 3px;
+    /* Rounded ring corners look intentional. */
+    border-radius: 0.375rem;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   BLOCK 3 — REUSABLE COMPONENT CLASSES
+   Defined in @layer components so Tailwind utilities can still override them.
+   ---------------------------------------------------------------------------- */
+@layer components {
+  /* .container-x — centers content and caps its width on big screens. */
+  .container-x {
+    /* Center horizontally. */
+    margin-inline: auto;
+    /* Never wider than 72rem (1152px) — keeps line lengths readable. */
+    max-width: 72rem;
+    /* Side padding that grows on larger screens. */
+    padding-inline: 1.25rem;
+  }
+  /* From the `sm` breakpoint up, use roomier side padding. */
+  @media (min-width: 40rem) {
+    .container-x {
+      /* 2rem = 32px side gutters. */
+      padding-inline: 2rem;
+    }
+  }
+
+  /* .eyebrow — the small uppercase Ember label above headlines (see your mockups). */
+  .eyebrow {
+    /* Lay out the little line and the text side by side. */
+    display: inline-flex;
+    /* Vertically center them. */
+    align-items: center;
+    /* Space between the line and the text. */
+    gap: 0.75rem;
+    /* Ember color from the palette. */
+    color: var(--color-ember);
+    /* Small size. */
+    font-size: 0.75rem;
+    /* Bold so it reads at a small size. */
+    font-weight: 800;
+    /* Wide letter spacing = the "label" look. */
+    letter-spacing: 0.22em;
+    /* ALL CAPS. */
+    text-transform: uppercase;
+  }
+  /* The decorative short line before the eyebrow text. */
+  .eyebrow::before {
+    /* Pseudo-elements need content to render; empty string = purely decorative. */
+    content: "";
+    /* Line length. */
+    width: 2rem;
+    /* Line thickness. */
+    height: 2px;
+    /* Same Ember as the text. */
+    background: currentColor;
+  }
+
+  /* .btn — shared shape for all buttons/links styled as buttons. */
+  .btn {
+    /* Align label (and optional icon) in a row. */
+    display: inline-flex;
+    /* Center vertically. */
+    align-items: center;
+    /* Center horizontally. */
+    justify-content: center;
+    /* Gap between label and icon. */
+    gap: 0.5rem;
+    /* Comfortable touch target: ≥44px tall (WCAG 2.5.5 recommendation). */
+    min-height: 2.75rem;
+    /* Inner spacing. */
+    padding: 0.65rem 1.4rem;
+    /* Softly rounded corners. */
+    border-radius: 0.6rem;
+    /* Semi-bold label. */
+    font-weight: 700;
+    /* Slightly smaller than body size. */
+    font-size: 0.95rem;
+    /* Animate color/transform changes smoothly. */
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  /* Slight lift on hover — but only when motion is allowed. */
+  @media (prefers-reduced-motion: no-preference) {
+    .btn:hover {
+      /* Move up 2px. */
+      transform: translateY(-2px);
+    }
+  }
+
+  /* .btn-primary — solid Ember button (main call to action). */
+  .btn-primary {
+    /* Ember fill. */
+    background: var(--color-ember);
+    /* Void text on Ember = high contrast (~9:1). */
+    color: var(--color-void);
+  }
+  /* Hover state: a lighter amber so the button visibly responds. */
+  .btn-primary:hover {
+    /* Lighter amber (derived from Ember). */
+    background: #fbbf24;
+  }
+
+  /* .btn-ghost — outlined button (secondary action), like the mockups. */
+  .btn-ghost {
+    /* Thin steel-ish border. */
+    border: 1px solid rgb(255 255 255 / 0.25);
+    /* Signal White label. */
+    color: var(--color-signal);
+  }
+  /* Hover state: Ember border and text signal "this is interactive". */
+  .btn-ghost:hover {
+    /* Ember border on hover. */
+    border-color: var(--color-ember);
+    /* Ember text on hover. */
+    color: var(--color-ember);
+  }
+
+  /* .btn-disabled — used for placeholder links that haven't been filled in yet. */
+  .btn-disabled {
+    /* Dashed border signals "to be added". */
+    border: 1px dashed rgb(255 255 255 / 0.25);
+    /* Muted text. */
+    color: var(--color-steel-soft);
+    /* Not clickable. */
+    cursor: not-allowed;
+  }
+
+  /* .card — Deep Navy panel used for grouped content. */
+  .card {
+    /* Navy surface. */
+    background: var(--color-navy);
+    /* Hairline border for separation from the Void background. */
+    border: 1px solid rgb(255 255 255 / 0.08);
+    /* Rounded corners. */
+    border-radius: 1rem;
+    /* Inner spacing. */
+    padding: 1.5rem;
+  }
+  /* .card-ember — adds the Ember top edge seen on the mockup cards. */
+  .card-ember {
+    /* Thick Ember top border. */
+    border-top: 2px solid var(--color-ember);
+  }
+  /* .card-link — a card that is also a link: lifts and glows on hover/focus. */
+  .card-link {
+    /* Needed so the hover transform has a transition. */
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  /* Hover/keyboard-focus feedback for linked cards. */
+  .card-link:hover,
+  .card-link:focus-visible {
+    /* Ember border. */
+    border-color: var(--color-ember);
+    /* Soft Ember glow. */
+    box-shadow: 0 0 40px -12px rgb(245 158 11 / 0.55);
+  }
+  /* Only move the card if the visitor allows motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .card-link:hover {
+      /* Lift 4px. */
+      transform: translateY(-4px);
+    }
+  }
+
+  /* .chip — small rounded tag (skills, courses). Matches the pills in mockup 3. */
+  .chip {
+    /* Inline pill. */
+    display: inline-block;
+    /* Pill padding. */
+    padding: 0.3rem 0.85rem;
+    /* Fully rounded. */
+    border-radius: 999px;
+    /* Faint Ember border. */
+    border: 1px solid rgb(245 158 11 / 0.35);
+    /* Faint Ember fill. */
+    background: rgb(245 158 11 / 0.08);
+    /* Ember text. */
+    color: var(--color-ember);
+    /* Small and bold. */
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  /* .jump-link — the pill links in the sticky "jump to section" bars. */
+  .jump-link {
+    /* Pill shape. */
+    display: inline-block;
+    /* Padding. */
+    padding: 0.4rem 1rem;
+    /* Rounded. */
+    border-radius: 999px;
+    /* Hairline border. */
+    border: 1px solid rgb(255 255 255 / 0.15);
+    /* Soft text color (AA contrast on Void). */
+    color: var(--color-steel-soft);
+    /* Small semi-bold type. */
+    font-size: 0.85rem;
+    font-weight: 600;
+    /* Smooth color changes. */
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+  /* Hover/focus and "current section" states share one look: Ember. */
+  .jump-link:hover,
+  .jump-link[aria-current="location"] {
+    /* Ember border. */
+    border-color: var(--color-ember);
+    /* Ember text. */
+    color: var(--color-ember);
+    /* Faint Ember fill. */
+    background: rgb(245 158 11 / 0.08);
+  }
+
+  /* .ghost-zero — giant outlined "0" behind the hero, echoing your mockup 1. */
+  .ghost-zero {
+    /* Serif to match the headlines. */
+    font-family: var(--font-display);
+    /* Gigantic, scales with viewport but is capped. */
+    font-size: clamp(18rem, 48vw, 42rem);
+    /* Tight so it doesn't create extra height. */
+    line-height: 0.8;
+    /* Bold. */
+    font-weight: 700;
+    /* Hollow letter: transparent fill... */
+    color: transparent;
+    /* ...with a faint white outline. */
+    -webkit-text-stroke: 2px rgb(255 255 255 / 0.07);
+    /* Never intercept clicks. */
+    pointer-events: none;
+    /* Never selectable. */
+    user-select: none;
+  }
+
+  /* .hero-glow — the warm Ember light and faint grid behind hero sections. */
+  .hero-glow {
+    /* Two layers: an Ember radial glow on top, a faint grid underneath. */
+    background-image:
+      radial-gradient(60rem 30rem at 85% -10%, rgb(245 158 11 / 0.18), transparent 60%),
+      linear-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+    /* Sizes: glow auto, grid cells 48px. */
+    background-size: auto, 48px 48px, 48px 48px;
+  }
+
+  /* .ring-draw — makes the logo ring "draw itself" once on page load. */
+  .ring-draw {
+    /* Dash length longer than the ring so it starts fully hidden. */
+    stroke-dasharray: 240;
+    /* Start with the whole dash offset = invisible. */
+    stroke-dashoffset: 240;
+    /* Animate to visible over 1.6 seconds and stay. */
+    animation: draw-ring 1.6s 0.2s ease-out forwards;
+  }
+  /* The keyframes: end state shows the full ring. */
+  @keyframes draw-ring {
+    /* Final frame: no offset = fully drawn. */
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  /* Respect reduced-motion: show the finished ring immediately, no animation. */
+  @media (prefers-reduced-motion: reduce) {
+    .ring-draw {
+      /* Remove the animation. */
+      animation: none;
+      /* Fully drawn. */
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* .reveal — sections fade/slide in as they scroll into view.
+     Pure CSS (scroll-driven animation): ZERO JavaScript. Browsers that don't
+     support it simply show the content normally (progressive enhancement). */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .reveal {
+        /* Use the keyframes below, driven by the element's scroll position. */
+        animation: reveal-up linear both;
+        /* Tie progress to the element crossing the viewport. */
+        animation-timeline: view();
+        /* Play during the first 30% of entering the viewport. */
+        animation-range: entry 0% entry 30%;
+      }
+      /* Start slightly low and transparent; end in place and opaque. */
+      @keyframes reveal-up {
+        /* Beginning state. */
+        from {
+          opacity: 0;
+          transform: translateY(1.5rem);
+        }
+        /* End state. */
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    }
+  }
+
+  /* .skip-link — "Skip to main content" link for keyboard & screen-reader users.
+     Hidden off-screen until it receives keyboard focus. */
+  .skip-link {
+    /* Park it above the viewport. */
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    /* Stay above everything else when shown. */
+    z-index: 100;
+    /* Visible styling once focused. */
+    background: var(--color-ember);
+    color: var(--color-void);
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.5rem;
+    font-weight: 700;
+  }
+  /* When tabbed to, slide it into view. */
+  .skip-link:focus {
+    /* Drop into the top-left corner. */
+    top: 1rem;
+  }
+}
