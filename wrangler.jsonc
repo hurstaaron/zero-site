@@ -1,0 +1,10 @@
+{
+  // Worker name. Must match the project name you entered in Cloudflare.
+  "name": "zero-site",
+  // Locks Cloudflare's runtime behavior to this date so future updates cannot change how the site behaves.
+  "compatibility_date": "2026-12-06",
+  // Serve the finished website files that "npm run build" puts in the dist folder.
+  "assets": {
+    "directory": "./dist"
+  }
+}
